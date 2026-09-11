@@ -19,3 +19,6 @@ Desktop.ini
 
 # 跨项目复用的 agent 指令文件
 AGENTS.md
+
+# 本地 PDF 渲染产物
+build/
