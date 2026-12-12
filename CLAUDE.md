@@ -1,3 +1,5 @@
+> Current workflow: follow AGENTS.md and README.md. The generic resume uses index.html and campus.css on main. Keep company variants on separate apply/<company>/<role> branches. Verify A4 output after edits. The layout and folder instructions below describe the legacy version only.
+
 # CLAUDE.md
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.

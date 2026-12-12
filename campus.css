@@ -1,0 +1,30 @@
+* { box-sizing: border-box }
+body { margin: 0; background: #eef2f6; color: #202d3a; font: 15px/1.6 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif }
+main { max-width: 900px; margin: 24px auto; padding: 40px 52px; background: white }
+h1,h2,h3,p,ul { margin: 0 }
+header { border-top: 4px solid #174a70; padding-top: 12px }
+h1 { display: inline; font-size: 2em; letter-spacing: .1em; margin-right: 1em }
+header strong,a,h2 { color: #174a70 }
+a { text-decoration: none; overflow-wrap: anywhere }
+a:hover,a:focus { text-decoration: underline }
+h2 { font-size: 1.15em; border-bottom: 1px solid #89a7bd; margin: .85em 0 .4em; padding-bottom: .15em }
+h3 { display: flex; align-items: baseline; justify-content: space-between; font-size: 1.06em }
+h3 span,.meta,header p { font-size: .93em; color: #40566a; font-weight: normal }
+ul { padding-left: 1.3em }
+li::marker { color: #174a70 }
+li,p { margin-top: .2em }
+ul + h3 { margin-top: .65em }
+@media screen and (max-width: 680px) {
+  main { margin: 0; padding: 18px }
+  h3,h3 span,header strong,header a { display: block }
+  header p { font-size: 0 }
+  header a { font-size: 14px }
+}
+@page { size: A4; margin: 13mm 16mm }
+@media print {
+  body { background: white; font-size: 10.25pt; line-height: 1.55 }
+  main { margin: 0; padding: 0; max-width: none }
+  header { padding-top: 5pt }
+  h2,h3 { break-after: avoid }
+  li { break-inside: avoid }
+}
