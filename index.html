@@ -22,19 +22,42 @@
     <h2>专业技能</h2>
     <p><b>C / C++</b>　用 C 编写外设练习，用 C++ 标准库处理字符串和文件信息，使用 Linux 和 Makefile 编译程序。</p>
     <p><b>开发与调试</b>　使用 STM32CubeIDE 配置外设、编译程序，通过 ST-Link 下载和调试。使用 Git 管理代码和文档。</p>
+    <p><b>视觉与控制</b>　使用 Python 和 OpenCV 处理图像序列、估计相机运动，使用 MATLAB/Simulink 搭建控制系统模型并比较响应曲线。</p>
   </section>
   <section>
-    <h2>嵌入式开发实践 · STM32MP1 课程实验</h2>
-    <h3>温湿度采集与串口上报<span>2026.03 — 2026.06</span></h3>
+    <h2>项目与实验经历</h2>
+    <h3>STM32MP1 温湿度采集与外设控制<span>课程实验　2026.03 — 2026.06</span></h3>
     <p class="meta">FS-MP1C · SI7006 · I²C · UART</p>
     <ul>
       <li><b>传感器读写</b>　在开发板上配置 I²C1，调用 HAL 库的发送和接收函数，向 SI7006 发送测量指令并读取返回数据。</li>
       <li><b>串口输出</b>　每秒向电脑发送一次温湿度读数。配置 UART4 为 115200 波特、8 位数据、无校验、1 位停止位，在串口终端查看连续采样结果。</li>
-    </ul>
-    <h3>按键输入与定时器输出控制<span>2026.03 — 2026.06</span></h3>
-    <ul>
       <li><b>输入响应</b>　分别用 GPIO 轮询和 EXTI 外部中断检测按键，通过切换 LED 状态观察按键响应，对比主循环读取与中断回调两种处理方式。</li>
       <li><b>定时与调节</b>　用 TIM6 周期中断控制 LED 闪烁。另用 TIM4 通道 1 输出 PWM，按键改变比较寄存器的值，调整驱动蜂鸣器的占空比。</li>
+    </ul>
+    <h3>电液伺服系统控制仿真<span>课程实验　2026.08</span></h3>
+    <ul>
+      <li>在 MATLAB/Simulink 中搭建电液伺服系统模型，完成 PID 控制、不确定性系统控制、反步控制（Backstepping）和滑模观测器实验。</li>
+      <li>调整控制器参数，对比不同实验的系统响应曲线，分析稳定性与鲁棒性差异，整理仿真结果并撰写实验报告。</li>
+    </ul>
+    <h3>医学图像处理与机械臂联动<span>课程实验　2026.05 — 2026.06</span></h3>
+    <ul>
+      <li>在 Jetson Xavier NX 上使用 Python 和 OpenCV 采集并预处理医学图像，根据视觉识别结果操作 Dobot 桌面机械臂完成抓取和放置实验。</li>
+    </ul>
+    <h3>单目视觉里程计 · 三种特征算法对比<span>课题实验　2026.04 起</span></h3>
+    <ul>
+      <li>使用 Python 和 OpenCV 处理 KITTI 行车图像序列，分别用 SIFT、AKAZE 和 ORB 提取相邻帧特征，匹配描述子并估计相机运动，绘制行驶轨迹。</li>
+      <li>将估计轨迹与参考轨迹对照，用绝对轨迹误差（ATE）观察整体偏差，用相对位姿误差（RPE）比较局部运动估计偏差，绘制三种方法的误差曲线。</li>
+    </ul>
+    <h3>Linux 文件整理工具 · C++<span>2026.03</span></h3>
+    <p class="meta">个人练习　 / 　<a href="https://github.com/userAlex110/liunx_tool/tree/main/file-organizer">GitHub 源码 ↗</a></p>
+    <ul>
+      <li>支持按扩展名归类、按指定前缀和起始序号重命名，以及清理零字节文件。</li>
+      <li>将参数解析和文件操作拆分为两个模块。用 opendir、readdir 遍历目录，通过 stat 判断文件类型和大小，使用 rename 移动文件或改名。</li>
+      <li>提供 --dry-run 预览选项，用户可在执行前核对文件去向、新文件名或待删除的空文件。</li>
+    </ul>
+    <h3>网办表单图片转 HTML 工具<span>校内工具原型　Python · Qwen-VL</span></h3>
+    <ul>
+      <li>针对按图片手工重建表单的重复工作，编写 Python 脚本调用 Qwen-VL 接口，将表单截图转换为可编辑的 HTML 初稿，供后续调整字段和页面布局。</li>
     </ul>
   </section>
   <section>

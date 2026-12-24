@@ -25,6 +25,6 @@ ul + h3 { margin-top: .65em }
   body { background: white; font-size: 10.25pt; line-height: 1.55 }
   main { margin: 0; padding: 0; max-width: none }
   header { padding-top: 5pt }
-  h2,h3 { break-after: avoid }
-  li { break-inside: avoid }
+  h2,h3,.meta { break-after: avoid }
+  ul,li { break-inside: avoid }
 }
