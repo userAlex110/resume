@@ -11,7 +11,7 @@
   <header>
     <h1>王梓晨</h1>
     <strong>求职意向　嵌入式软件开发工程师</strong>
-    <p><a href="mailto:zichenwang43@outlook.com">zichenwang43@outlook.com</a>　 · 　<a href="https://github.com/userAlex110">github.com/userAlex110</a></p>
+    <p><a href="mailto:zichenwang43@outlook.com">zichenwang43@outlook.com</a>　 · 　<a href="https://github.com/userAlex110">github.com/userAlex110</a>　 · 　<a href="https://gitee.com/zichen43">gitee.com/zichen43</a></p>
   </header>
   <section>
     <h2>教育背景</h2>
@@ -20,19 +20,34 @@
   </section>
   <section>
     <h2>专业技能</h2>
-    <p><b>C / C++</b>　用 C 编写外设练习，用 C++ 标准库处理字符串和文件信息，使用 Linux 和 Makefile 编译程序。</p>
+    <p><b>C / C++</b>　使用 C 和 HAL 库编写 STM32 外设程序，用 C++ 标准库处理字符串和文件信息，使用 Linux 和 Makefile 编译程序。</p>
     <p><b>开发与调试</b>　使用 STM32CubeIDE 配置外设、编译程序，通过 ST-Link 下载和调试。使用 Git 管理代码和文档。</p>
+    <p><b>机器人仿真</b>　在 Ubuntu 下运行 ROS Noetic 节点，用 Gazebo 进行仿真，在 RViz 中查看点云与目标位置。</p>
     <p><b>视觉与控制</b>　使用 Python 和 OpenCV 处理图像序列、估计相机运动，使用 MATLAB/Simulink 搭建控制系统模型并比较响应曲线。</p>
   </section>
   <section>
     <h2>项目与实验经历</h2>
     <h3>STM32MP1 温湿度采集与外设控制<span>课程实验　2026.03 — 2026.06</span></h3>
-    <p class="meta">FS-MP1C · SI7006 · I²C · UART</p>
+    <p class="meta">Cortex-M4 · HAL · SI7006　 / 　<a href="https://gitee.com/zichen43/stm32-embedded-labs">Gitee ↗</a>　<a href="https://github.com/userAlex110/stm32-embedded-labs">GitHub ↗</a></p>
     <ul>
-      <li><b>传感器读写</b>　在开发板上配置 I²C1，调用 HAL 库的发送和接收函数，向 SI7006 发送测量指令并读取返回数据。</li>
-      <li><b>串口输出</b>　每秒向电脑发送一次温湿度读数。配置 UART4 为 115200 波特、8 位数据、无校验、1 位停止位，在串口终端查看连续采样结果。</li>
-      <li><b>输入响应</b>　分别用 GPIO 轮询和 EXTI 外部中断检测按键，通过切换 LED 状态观察按键响应，对比主循环读取与中断回调两种处理方式。</li>
-      <li><b>定时与调节</b>　用 TIM6 周期中断控制 LED 闪烁。另用 TIM4 通道 1 输出 PWM，按键改变比较寄存器的值，调整驱动蜂鸣器的占空比。</li>
+      <li><b>采集与验证</b>　在 FS-MP1C 开发板上配置 I²C1，以阻塞方式读取 SI7006 返回的两个字节，按高低字节重组并换算温湿度。将 printf 重定向到 UART4（115200 bps，8N1），在电脑端检查连续读数。</li>
+      <li><b>按键与定时器</b>　分别用 GPIO 轮询和 EXTI 下降沿中断检测按键，以 LED 状态验证响应。使用 TIM6 周期中断控制 LED 闪烁，用按键修改 TIM4 通道 1 的比较值，分 10 档调节蜂鸣器 PWM 占空比。</li>
+      <li><b>课后整理</b>　原程序未给温度小数部分补零，可能将 31.08 显示为 31.8。仓库整理版改为固定两位小数，并用主机端模拟测试检查字节顺序、负温显示、总线忙和收发失败等情况。整理版尚未上板复测。</li>
+    </ul>
+    <h3>ROS 与 PCL 桌面目标定位及机械臂抓取<span>课程实践　2026.06</span></h3>
+    <p class="meta"><a href="ros-grasp.html">在线演示抓取高度 ↗</a>　 / 　实验复盘与演示源码　<a href="https://gitee.com/zichen43/ros-course-notes">Gitee ↗</a>　<a href="https://github.com/userAlex110/ros-course-notes">GitHub ↗</a></p>
+    <ul>
+      <li><b>目标定位</b>　在 WPB Home 仿真中运行课程节点，将 Kinect2 点云转换到底盘坐标系，用 RANSAC 分割桌面。以 2 cm 为邻域半径做欧式聚类，识别出横向相距 0.50 m 的两个瓶子。</li>
+      <li><b>抓取验证</b>　对照终端日志和仿真动作，核对抓取节点如何选取第一个目标，并将参考高度从 0.99 m 下调至 0.84 m。根据实验记录制作交互演示，展示不同补偿量对抓取高度的影响。</li>
+      <li><b>启动排查</b>　遇到 waitForTransform 返回 false 时，用 rosrun tf view_frames 检查相机与底盘之间的坐标变换。发现变换链在本次仿真启动约 5 秒后才建立，确认应等待模型与坐标系就绪再启动检测。</li>
+    </ul>
+    <h3>移动机器人建图与机械臂规划<span>课程实验</span></h3>
+    <ul>
+      <li>使用学校提供的 ROS 小车进行室内建图，基于已有地图练习定位与目标点导航。另在 MoveIt 中练习机械臂抓瓶的运动规划与执行。</li>
+    </ul>
+    <h3>STM32 通信接口<span>波特律动 · 自学</span></h3>
+    <ul>
+      <li>跟随课程学习 AHT20 温湿度传感器的 I²C 读写流程，结合串口不定长收发例程了解 DMA 如何将接收数据写入内存缓冲区。</li>
     </ul>
     <h3>电液伺服系统控制仿真<span>课程实验　2026.08</span></h3>
     <ul>
@@ -47,6 +62,7 @@
     <ul>
       <li>使用 Python 和 OpenCV 处理 KITTI 行车图像序列，分别用 SIFT、AKAZE 和 ORB 提取相邻帧特征，匹配描述子并估计相机运动，绘制行驶轨迹。</li>
       <li>将估计轨迹与参考轨迹对照，用绝对轨迹误差（ATE）观察整体偏差，用相对位姿误差（RPE）比较局部运动估计偏差，绘制三种方法的误差曲线。</li>
+      <li>在 KITTI 00 序列前 700 帧、固定尺度因子 0.75 的实验中，ORB 耗时最短（约 0.04 秒/帧），SIFT 的 ATE 最低（约 15.28 m）。比较范围限于这组数据和参数。</li>
     </ul>
     <h3>Linux 文件整理工具 · C++<span>2026.03</span></h3>
     <p class="meta">个人练习　 / 　<a href="https://github.com/userAlex110/liunx_tool/tree/main/file-organizer">GitHub 源码 ↗</a></p>
@@ -64,9 +80,10 @@
     <h2>校内实践</h2>
     <h3>成都大学信息网络中心 · 网办服务与技术支持<span>2024.06 起，约两年</span></h3>
     <ul>
-      <li><b>学生请假流程</b>　梳理学生线上请假时需要填写的信息，参与表单设计，协调推进请假服务在学校网上办事平台上线。</li>
+      <li><b>网办服务</b>　累计办理校内网办事项 699 件，协助师生申请校园邮箱，解答表单填写和材料提交问题。</li>
+      <li><b>学生请销假</b>　梳理请假所需信息，参与表单设计并协调推进“学生请销假申请”上线。流程覆盖班主任审核、学生销假和取消请假，也支持修改或延长请假时间。</li>
       <li><b>技术文档</b>　面向网办服务配置人员，按创建服务、设计表单、设置打印模板的顺序编写教程。用示例说明如何通过 JavaScript 控制字段显隐，以及如何配置 Word 和 PDF 打印模板。</li>
-      <li><b>发布与支持</b>　用 Jekyll 构建<a href="https://useralex110.github.io/docs-tutorial/">网办操作指南 ↗</a>，通过 GitHub Pages 发布。处理校园邮箱申请和网办服务咨询，协助师生完成线上申请。</li>
+      <li><b>文档发布</b>　用 Jekyll 构建<a href="https://useralex110.github.io/docs-tutorial/">网办操作指南 ↗</a>，通过 GitHub Pages 发布。</li>
     </ul>
   </section>
   <section>
