@@ -1,0 +1,33 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>从点云到抓取 · ROS 课程实验</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:960px;padding:4vw;background:#f1f5f7;color:#172f44;font:16px/1.7 "Microsoft YaHei",sans-serif}small,b{color:#096b68}h1{font-size:clamp(25px,4vw,40px);margin:10px 0}h2{font-size:19px;margin:0 0 10px}section{background:white;padding:22px;border-radius:14px;margin:15px 0}svg{width:100%;max-height:330px}input{width:100%;accent-color:#087976}output{font-weight:bold;color:#096b68}button{background:#184668;color:white;padding:8px 14px;border:none;border-radius:6px;cursor:pointer}p{margin:7px 0}footer{font-size:14px;color:#506679}
+</style>
+<a href="./" style="display:block;color:#164c70;margin-bottom:12px">← 返回王梓晨的简历</a><small>ROS NOETIC　 /　 GAZEBO 11　 /　 PCL</small>
+<h1>从两个瓶子的点云到一次抓取</h1>
+<p>课程仿真记录 · 2026 年 6 月</p>
+<section><h2>01　怎样区分桌上的两个目标？</h2>
+<p>将模拟 Kinect2 的点云通过 TF 变换到 base_footprint 坐标系，按高度筛选，用 RANSAC 找到桌面，再对桌面上方的点做欧式聚类。实验采用 2 cm 邻域半径，每簇保留 100 至 20,000 个点。</p>
+<p>终端输出两个中心坐标，单位为米。两个目标的 X 均为 1.10，Y 分别为 0.30 和 −0.20，横向距离为 <b>0.50 m</b>。课程节点按检测顺序选第一个目标。</p></section>
+<section><h2>02　为什么要向下补偿 15 cm？</h2>
+<p>正视示意图以桌高 0.78 m 为例。瓶身轮廓仅作示意，圆点为报告中的坐标，橙色横线为计算出的抓取高度。</p>
+<svg viewBox="0 0 550 260" role="img" aria-label="瓶子中心与抓取高度对照">
+<path d="M15 210H535" stroke="#183b56" stroke-width="4"/>
+<g fill="#d5eeed" stroke="#177675" stroke-width="2"><path id="b" d="M128 209V89L141 61V36H169V61L182 89V209Z"/><use href="#b" x="240"/></g>
+<g fill="#153f5d"><circle cx="155" cy="109.2" r="6"/><circle cx="395" cy="109.2" r="6"/></g>
+<g font-size="16" fill="#153f5d" text-anchor="middle"><text x="155" y="22">目标 0</text><text x="395" y="22">目标 1</text><text x="275" y="100">Z = 0.99 m</text><text x="275" y="239">桌面 Z = 0.78 m</text></g>
+<g id="grip" stroke="#ce5e14" stroke-width="4" fill="none"><path d="M105 0H205M105 -13V13M205 -13V13"/></g></svg>
+<label for="shift">向下补偿　<output id="value"></output></label><input type="range" id="shift" min="0" max="25" value="15">
+<p id="result" aria-live="polite"></p><button id="reset">恢复课程参数</button>
+<p>课程中的抓取节点发出目标后停止检测，用状态标志避免重复触发。15 cm 是本场景的经验值，更换物体或夹爪需要重新验证。</p></section>
+<section><h2>03　仿真启动时拿不到坐标怎么办？</h2><p>实验记录显示，kinect2_link 到 base_footprint 的变换链约在启动 5 秒后建立。先检查模型加载和坐标变换是否就绪，再检查滤波范围与聚类参数。若两瓶被识别为一簇，排查邻域半径和连接两簇的噪声点。</p></section>
+<footer>根据课程报告重绘。页面仅演示坐标计算，不运行 ROS、点云算法或碰撞检测，也不连接真实机械臂。</footer>
+<script>
+const el=id=>document.getElementById(id);
+function update(){
+ const n=Number(el('shift').value),z=99-n,h=z-78;
+ el('value').textContent=n+' cm';
+ el('grip').setAttribute('transform','translate(0 '+(210-h*4.8)+')');
+ el('result').textContent='目标高度 '+(z/100).toFixed(2)+' m · '+(h>0?'比桌面高 '+h+' cm。该距离仅针对参考点。':'参考点已到达或低于桌面，请检查补偿值。');
+}
+el('shift').oninput=update;el('reset').onclick=()=>{el('shift').value=15;update()};update();
+</script></html>
