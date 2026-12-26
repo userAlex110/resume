@@ -22,7 +22,7 @@ ul + h3 { margin-top: .65em }
 }
 @page { size: A4; margin: 13mm 16mm }
 @media print {
-  body { background: white; font-size: 10.25pt; line-height: 1.45 }
+  body { background: white; font-size: 11pt; line-height: 1.45 }
   main { margin: 0; padding: 0; max-width: none }
   header { padding-top: 5pt }
   h2,h3,.meta { break-after: avoid }
