@@ -64,13 +64,7 @@
       <li>将估计轨迹与参考轨迹对照，用绝对轨迹误差（ATE）观察整体偏差，用相对位姿误差（RPE）比较局部运动估计偏差，绘制三种方法的误差曲线。</li>
       <li>在 KITTI 00 序列前 700 帧、固定尺度因子 0.75 的实验中，ORB 耗时最短（约 0.04 秒/帧），SIFT 的 ATE 最低（约 15.28 m）。比较范围限于这组数据和参数。</li>
     </ul>
-    <h3>Linux 文件整理工具 · C++<span>2026.03</span></h3>
-    <p class="meta">个人练习　 / 　<a href="https://github.com/userAlex110/liunx_tool/tree/main/file-organizer">GitHub 源码 ↗</a></p>
-    <ul>
-      <li>支持按扩展名归类、按指定前缀和起始序号重命名，以及清理零字节文件。</li>
-      <li>将参数解析和文件操作拆分为两个模块。用 opendir、readdir 遍历目录，通过 stat 判断文件类型和大小，使用 rename 移动文件或改名。</li>
-      <li>提供 --dry-run 预览选项，用户可在执行前核对文件去向、新文件名或待删除的空文件。</li>
-    </ul>
+
     <h3>网办表单图片转 HTML 工具<span>校内工具原型　Python · Qwen-VL</span></h3>
     <ul>
       <li>针对按图片手工重建表单的重复工作，编写 Python 脚本调用 Qwen-VL 接口，将表单截图转换为可编辑的 HTML 初稿，供后续调整字段和页面布局。</li>
