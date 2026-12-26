@@ -22,3 +22,4 @@ AGENTS.md
 
 # 本地 PDF 渲染产物
 build/
+*.docx
