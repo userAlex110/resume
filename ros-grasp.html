@@ -1,14 +1,63 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>从点云到抓取 · ROS 课程实验</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:960px;padding:4vw;background:#f1f5f7;color:#172f44;font:16px/1.7 "Microsoft YaHei",sans-serif}small,b{color:#096b68}h1{font-size:clamp(25px,4vw,40px);margin:10px 0}h2{font-size:19px;margin:0 0 10px}section{background:white;padding:22px;border-radius:14px;margin:15px 0}svg{width:100%;max-height:330px}input{width:100%;accent-color:#087976}output{font-weight:bold;color:#096b68}button{background:#184668;color:white;padding:8px 14px;border:none;border-radius:6px;cursor:pointer}p{margin:7px 0}footer{font-size:14px;color:#506679}
+
+a{color:#12638a;text-underline-offset:4px}pre{background:#112c40;color:#e5f4fc;font:14px/1.65 Consolas,monospace;border-radius:9px;padding:16px;overflow:auto}nav{display:flex;gap:18px;flex-wrap:wrap}summary{cursor:pointer;color:#086a68;font-weight:bold}body{overflow-wrap:anywhere;padding:clamp(14px,4vw,44px)}@media(max-width:600px){section{padding:15px}pre{font-size:12px;padding:10px}nav{gap:12px}}
 </style>
 <a href="./" style="display:block;color:#164c70;margin-bottom:12px">← 返回王梓晨的简历</a><small>ROS NOETIC　 /　 GAZEBO 11　 /　 PCL</small>
 <h1>从两个瓶子的点云到一次抓取</h1>
-<p>课程仿真记录 · 2026 年 6 月</p>
-<section><h2>01　怎样区分桌上的两个目标？</h2>
+<p>WPB Home 课程仿真 · 2026 年 6 月</p>
+<p>桌上摆着红、绿两个瓶子。机器人按检测顺序抓取第一个目标。仿真结束时，夹爪握住红瓶并撤离桌边，绿瓶留在桌上。程序没有按颜色筛选。</p>
+<nav><a href="#run">抓取日志</a><a href="#code">C++ 回调</a><a href="#adjust">调节抓取高度</a></nav>
+<section id="run"><h2>01　从检测结果到夹爪动作</h2>
+<p>检测节点找到了两个目标。以下数据摘自实验终端截图，省略时间戳和重复输出，坐标单位为米。</p>
+<pre>plane_height = 0.78
+object_num = 2
+object 0 pos = (1.10,  0.30, 0.99)
+object 1 pos = (1.10, -0.20, 0.99)</pre>
+<p>抓取节点收到的目标高度为 <b>0.84 m</b>。动作日志显示，夹爪从张开到闭合，随后机械臂抬升，底盘后退。</p>
+<pre>[OBJ_TO_GRAB] x=1.09 y=0.30 z=0.84
+[MOVE_TARGET] x=0.19 y=0.30
+[STEP_HAND_UP] lift=0.84 gripper=0.16
+[STEP_FORWARD] x=0.25 y=0.00
+[STEP_GRAB] grab_gripper_value=0.04
+[STEP_OBJ_UP]
+[STEP_BACKWARD] x=-0.44 y=0.00
+[STEP_DONE]</pre>
+<small>两段输出取自不同时刻，X 分别为 1.10 m 和 1.09 m。STEP_DONE 仅表示动作流程结束，抓取结果还需对照 Gazebo 画面确认。</small></section>
+<section><h2>02　怎样区分桌上的两个目标？</h2>
 <p>将模拟 Kinect2 的点云通过 TF 变换到 base_footprint 坐标系，按高度筛选，用 RANSAC 找到桌面，再对桌面上方的点做欧式聚类。实验采用 2 cm 邻域半径，每簇保留 100 至 20,000 个点。</p>
-<p>终端输出两个中心坐标，单位为米。两个目标的 X 均为 1.10，Y 分别为 0.30 和 −0.20，横向距离为 <b>0.50 m</b>。课程节点按检测顺序选第一个目标。</p></section>
-<section><h2>02　为什么要向下补偿 15 cm？</h2>
+<p>终端输出两个中心坐标，单位为米。两个目标的 X 均为 1.10，Y 分别为 0.30 和 −0.20，横向距离为 <b>0.50 m</b>。</p><pre><code>// ROS 课程报告节选，各段来自不同处理阶段，省略节点初始化与部分上下文。
+// 桌面分割
+seg.setDistanceThreshold(0.05);
+seg.segment(*inliers, *coefficients);
+
+// 桌面上方的目标聚类
+ec.setClusterTolerance(0.02);
+ec.setMinClusterSize(100);
+ec.setMaxClusterSize(20000);</code></pre>
+<p>这里的 5 cm 用于判断一个点是否属于桌面，2 cm 用于判断桌面上方哪些点属于同一簇。</p></section>
+<section id="code"><h2>03　抓取指令如何发出？</h2>
+<p>回调函数解析目标坐标，将 Z 从 0.99 m 下调到 0.84 m，发布抓取指令后通知检测节点停止工作。抓取期间，状态标志阻止后续坐标重复触发动作。</p>
+<pre><code>void ObjCoordCB(const std_msgs::String::ConstPtr&amp; msg) {
+    if (!bGrabbing) {
+        float x, y, z;
+        sscanf(msg->data.c_str(), "%f %f %f", &amp;x, &amp;y, &amp;z);
+        z -= 0.15;  // Z轴补偿
+        std_msgs::String grab_msg;
+        grab_msg.data = std::to_string(x) + " " +
+                        std::to_string(y) + " " +
+                        std::to_string(z);
+        grab_action_pub.publish(grab_msg);
+        std_msgs::String stop_msg;
+        stop_msg.data = "object_detect_stop";
+        behaviors_pub.publish(stop_msg);
+        bGrabbing = true;
+    }
+}</code></pre>
+<a href="https://github.com/userAlex110/ros-course-notes/blob/main/excerpts/grasp.cpp">查看课程报告中的 C++ 节选 ↗</a>
+<p>这段课程代码假设输入格式正确。若上游节点传入残缺数据，应先检查 sscanf 是否成功读出三个数，再发布指令。</p></section>
+<section id="adjust"><h2>04　为什么要向下补偿 15 cm？</h2>
 <p>正视示意图以桌高 0.78 m 为例。瓶身轮廓仅作示意，圆点为报告中的坐标，橙色横线为计算出的抓取高度。</p>
 <svg viewBox="0 0 550 260" role="img" aria-label="瓶子中心与抓取高度对照">
 <path d="M15 210H535" stroke="#183b56" stroke-width="4"/>
@@ -19,8 +68,8 @@
 <label for="shift">向下补偿　<output id="value"></output></label><input type="range" id="shift" min="0" max="25" value="15">
 <p id="result" aria-live="polite"></p><button id="reset">恢复课程参数</button>
 <p>课程中的抓取节点发出目标后停止检测，用状态标志避免重复触发。15 cm 是本场景的经验值，更换物体或夹爪需要重新验证。</p></section>
-<section><h2>03　仿真启动时拿不到坐标怎么办？</h2><p>实验记录显示，kinect2_link 到 base_footprint 的变换链约在启动 5 秒后建立。先检查模型加载和坐标变换是否就绪，再检查滤波范围与聚类参数。若两瓶被识别为一簇，排查邻域半径和连接两簇的噪声点。</p></section>
-<footer>根据课程报告重绘。页面仅演示坐标计算，不运行 ROS、点云算法或碰撞检测，也不连接真实机械臂。</footer>
+<section><h2>05　仿真启动时拿不到坐标怎么办？</h2><p>实验记录显示，kinect2_link 到 base_footprint 的变换链约在启动 5 秒后建立。先检查模型加载和坐标变换是否就绪，再检查滤波范围与聚类参数。若两瓶被识别为一簇，排查邻域半径和连接两簇的噪声点。</p></section>
+<footer>日志与代码摘自课程报告，坐标图根据记录重绘。页面仅演示坐标计算，不运行 ROS、点云算法或碰撞检测，也不连接真实机械臂。</footer>
 <script>
 const el=id=>document.getElementById(id);
 function update(){
